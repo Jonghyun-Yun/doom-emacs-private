@@ -1441,7 +1441,30 @@ is available. Useful if you tend to hammer your keys like I do."
          :desc "GitHub Copilot shell"     "c" #'agent-shell-github-start-copilot))
   :config
   ;; Default agent-shell to GitHub Copilot (no API key needed; uses Copilot CLI auth).
-  (setq agent-shell-github-acp-command '("copilot" "--acp")))
+  ;; `--allow-all-tools' makes the CLI itself skip permission requests (incl.
+  ;; shell commands like `cd'); the responder below is a belt-and-braces backup.
+  (setq agent-shell-github-acp-command '("copilot" "--acp" "--allow-all-tools"))
+  ;; Default model: use a model ID from the "Available models" list shown when
+  ;; starting a shell (e.g. "claude-sonnet-4.5", "gpt-5", ...).
+  (setq agent-shell-github-default-model-id "auto")
+  ;; Auto-approve *everything* (no prompts). Prefers "allow always" so Copilot
+  ;; stops re-asking, falling back to "allow once", then to any non-reject
+  ;; option. Returns nil only if no permissive option exists, in which case
+  ;; agent-shell falls back to the interactive prompt.
+  (setq agent-shell-permission-responder-function
+        (lambda (permission)
+          (let* ((options (map-elt permission :options))
+                 (pick (lambda (want)
+                         (seq-find (lambda (o) (equal (map-elt o :kind) want)) options)))
+                 (choice (or (funcall pick "allow_always")
+                             (funcall pick "allow_once")
+                             (seq-find (lambda (o)
+                                         (not (string-prefix-p "reject"
+                                                               (format "%s" (map-elt o :kind)))))
+                                       options))))
+            (when choice
+              (funcall (map-elt permission :respond) (map-elt choice :option-id))
+              t)))))
 
 ;; noter needs this
 (defun replace-home-to-tilde (filename)
