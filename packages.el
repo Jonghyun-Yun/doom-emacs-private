@@ -369,10 +369,11 @@
 
 (package! gptel
   :recipe (:host github :repo "karthink/gptel")
-  :pin "5b2b95f")
+  :pin "4799c80")
 
 (package! gptel-agent
-  :recipe (:host github :repo "karthink/gptel-agent"))
+  :recipe (:host github :repo "karthink/gptel-agent")
+  :pin "326e0ab")
 (package! mcp
   :recipe (:host github :repo "lizqwerscott/mcp.el"))
 (package! gptel-mcp
