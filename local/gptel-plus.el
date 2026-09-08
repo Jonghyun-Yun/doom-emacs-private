@@ -56,7 +56,7 @@
          :leader "olg" #'gptel-magit-commit-generate))
   (after! magit
     ;; use free model
-    (setq gptel-magit-model 'gpt-5-mini)
+    (setq gptel-magit-model 'gpt-5.6-luna)
   )
   (after! gptel-quick
     (setq gptel-quick-backend (gptel-get-backend "Copilot")
