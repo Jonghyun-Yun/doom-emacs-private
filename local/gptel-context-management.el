@@ -828,7 +828,7 @@ buffer's current model."
            "Compact using model: ")
         (setq compact-backend b
               compact-model m)))
-    (let ((free-models '(gpt-4o gpt-5-mini)))
+    (let ((free-models '(gpt-4o gpt-5-mini gpt-5.6-luna)))
       (unless (memq compact-model free-models)
         (unless (yes-or-no-p
                  (format "Model %s may incur cost. Continue compaction? "
