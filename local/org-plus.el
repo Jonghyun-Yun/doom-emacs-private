@@ -1,5 +1,39 @@
 ;;; ../Dropbox/emacs/.doom.d/local/org-plus.el -*- lexical-binding: t; -*-
 
+(unless (modulep! :lang org +roam2)
+  (setopt org-roam-directory "~/org/roam"))
+
+;; TODO: nil causes emacs to freeze
+(setq org-element-use-cache t)
+
+;; https://gist.github.com/d12frosted/a60e8ccb9aceba031af243dff0d19b2e
+;; The legacy +roam2 branch filters the agenda; the current +roam profile does not.
+(after! org
+  ;; no [[roam:]] links
+  (setq org-roam-completion-everywhere nil)
+
+  ;; https://zzamboni.org/post/how-to-insert-screenshots-in-org-documents-on-macos/
+  (remove-hook 'org-load-hook #'+org-init-capture-defaults-h)
+  (add-to-list 'org-tags-exclude-from-inheritance "roadmap")
+  (when (modulep! :lang org +roam2)
+    (load! "vulpea-agenda/vulpea-agenda"))
+  (setq +org-capture-job-file "~/org/jobs.org"
+        +org-capture-bookmark-file "~/org/inbox.org")
+
+  ;; Suppress the spurious "Tab width in Org files must be 8, not 8" warning.
+  ;; The warning comes from the `org-current-text-column' macro (org-macs.el),
+  ;; which is expanded inline into compiled callers — it cannot be advised or
+  ;; redefined after the fact.  Org already resets tab-width to 8 before the
+  ;; warn call fires, so the fix is functional; only the noise needs muting.
+  (defun my/suppress-org-tab-width-warning (orig-fn fmt &rest args)
+    "Filter out the Org tab-width warning while letting all others through."
+    (unless (and (stringp fmt)
+                 (string-match-p "Tab width in Org files must be" fmt))
+      (apply orig-fn fmt args)))
+  (advice-add 'warn :around #'my/suppress-org-tab-width-warning))
+(after! org-download
+  (setq org-download-screenshot-method system-screenshot-method))
+
 ;; https://gitlab.com/oer/org-re-reveal-ref/-/blob/master/org-re-reveal-ref.el
 ;; it changes some of org-ref custom variables
 ;; (use-package! org-re-reveal-ref

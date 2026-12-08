@@ -1,6 +1,11 @@
 ;;; ../Dropbox/emacs/.doom.d/local/gptel-plus.el -*- lexical-binding: t; -*-
 
+(load! "gptel-credentials")
 (load! "../local-secrets.el")
+
+(autoload 'gptel-magit-commit-generate "gptel-magit" nil t)
+(map! :leader
+      :desc "New commit with a generated message" "o l g" #'gptel-magit-commit-generate)
 
 ;;; --------------------------------------------------------------------------
 ;;; Shared tool lists (avoid repetition across presets)
@@ -40,10 +45,11 @@
          ;; gptel-preset "agent-mode"
          gptel-use-tools t
          gptel-default-mode 'org-mode
-         gptel-model 'gpt-5-mini
+         ;; gptel-model 'gpt-5-mini
          ;; gptel-model 'gpt-5.3-codex
          ;; gptel-model 'claude-haiku-4.5
          ;; gptel-model 'claude-sonnet-4.6
+         gptel-model 'claude-sonnet-5.5
          ;; gptel-model 'claude-opus-4.6
          ;; gptel-model 'claude-opus-4.7
          gptel-backend (gptel-make-gh-copilot "Copilot")
@@ -51,19 +57,27 @@
          gptel-confirm-tool-calls nil  ; placeholder, overridden after load         
          )
 
-  (map! (:map gptel-mode-map
-         :desc "New commit with a generated message"
-         :leader "olg" #'gptel-magit-commit-generate))
   (after! magit
     ;; use free model
-    (setq gptel-magit-model 'gpt-5.6-luna)
+    (setq gptel-magit-model 'gpt-6-luna)
+    ;; (setq gptel-magit-model 'claude-haiku-5.5)
   )
   (after! gptel-quick
     (setq gptel-quick-backend (gptel-get-backend "Copilot")
           ;; use free non-reasoning model
-          gptel-quick-model 'gpt-4o)
+          ;; gptel-quick-model 'gpt-4o
+          gptel-quick-model 'gpt-6-luna
+          ;; gptel-quick-model 'claude-haiku-5.5
+          )
     )
 )
+
+  (after! gptel-quick
+    (setq gptel-quick-backend (gptel-get-backend "Copilot")
+          ;; use free non-reasoning model
+          gptel-quick-model 'claude-haiku-5.5)
+    )
+
 
 (use-package! gptel-agent
   :after gptel
@@ -104,12 +118,8 @@ DO THIS:
 This collapses N turns into 1, saving 60%+ tokens.
 </batch_tools_policy>")
 
-(defun jyun/get-ado-token ()
-  "Deprecated shim — Azure DevOps token is now fetched async in config.el.
-Returns the cached `jyun/ado-token' (or nil). Kept for any external callers."
-  (bound-and-true-p jyun/ado-token))
-
-(use-package mcp
+(defun my/gptel-mcp-configure-servers ()
+  (use-package mcp
   :after gptel
   :config (require 'mcp-hub)
   ;; :hook (after-init . mcp-hub-start-all-server)
@@ -181,8 +191,7 @@ Returns the cached `jyun/ado-token' (or nil). Kept for any external callers."
 
      ("apple-mail" . (:command "uvx"
                                  :args ("--prerelease=allow" "apple-mail-mcp")))
-     ))
-  )
+     ))))
 
 (defvar my/gptel-mcp-priority-servers '("github")
   "MCP servers to start first (high priority). Names must match keys in
@@ -232,6 +241,7 @@ computed once here; the staggered recursion happens in
 `my/gptel-mcp-priority-servers' (e.g. github) come up immediately so their
 tools are available fast; the remaining servers start one-by-one in the
 background afterwards."
+  (my/gptel-mcp-configure-servers)
   (require 'transient)
   (require 'gptel-mcp)
   (mcp-hub-start-all-server
@@ -239,14 +249,6 @@ background afterwards."
      (my/gptel--register-mcp-tools)
      (my/gptel-mcp-start-rest-staggered))
    my/gptel-mcp-priority-servers))
-;; gptel-plus is now loaded on an idle timer (see config.el), i.e. after
-;; `after-init-hook' has already run. In that case schedule the MCP server
-;; auto-start on its own idle tick so spawning servers doesn't pile onto the
-;; (already heavy) require in the same redisplay-blocking burst. If loaded
-;; eagerly during init (after-init-time still nil), use the hook as before.
-(if after-init-time
-    (run-with-idle-timer 0.5 nil #'my/gptel-mcp-after-init)
-  (add-hook 'after-init-hook #'my/gptel-mcp-after-init))
 
 ;;; --------------------------------------------------------------------------
 ;;; Base preset: shared policies inherited by all custom presets via :parents
@@ -1059,4 +1061,31 @@ If RTK is disabled/unavailable, run COMMAND unchanged."
     :confirm nil)))
 
 ;; ADO PM
-(load! "ado-org")
+(load! "ado-org.el")
+
+(defvar jyun/--mcp-start-requested nil)
+(defun jyun/--request-mcp-start ()
+  (unless jyun/--mcp-start-requested
+    (after! gptel (my/gptel-mcp-after-init))
+    (setq jyun/--mcp-start-requested t)))
+
+(defun jyun/--prefetch-tokens-then-start-mcp ()
+  "Fetch GitHub and Azure DevOps tokens in parallel before starting MCP."
+  (let ((pending 2))
+    (cl-flet ((done ()
+                (when (zerop (setq pending (1- pending)))
+                  (jyun/--request-mcp-start))))
+      (jyun/--fetch-token-async
+       'jyun/github-token "GITHUB_PERSONAL_ACCESS_TOKEN"
+       '("pass" "show" "github/magit") #'done)
+      (jyun/--fetch-token-async
+       'jyun/ado-token "ADO_MCP_AUTH_TOKEN"
+       '("az" "account" "get-access-token" "--resource" "499b84ac-1321-427f-aa17-267ca6975798"
+         "--query" "accessToken" "-o" "tsv")
+       #'done))))
+
+;; Pre-fetch tokens off the startup critical path before launching MCP servers.
+(run-with-idle-timer 1.0 nil #'jyun/--prefetch-tokens-then-start-mcp)
+
+;; If a token fetch stalls, still launch the servers that don't need it.
+(run-with-idle-timer 25 nil #'jyun/--request-mcp-start)
