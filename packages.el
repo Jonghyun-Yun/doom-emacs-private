@@ -146,7 +146,9 @@
 
 ;;; coding
 ;; (package! ess-view-data :pin "283251e8ac19ac0c0f89a4b0f0eb38482167e52b")
-;; (package! graphviz-dot-mode :pin "3642a0a5f41a80c8ecef7c6143d514200b80e194")
+(package! graphviz-dot-mode)
+(package! mermaid-mode)
+(package! ob-mermaid)
 
 ;;; convenience
 (package! ctrlf)
@@ -369,11 +371,13 @@
 
 (package! gptel
   :recipe (:host github :repo "karthink/gptel")
-  :pin "4799c80")
+  ;; :pin "4799c80"
+  )
 
 (package! gptel-agent
   :recipe (:host github :repo "karthink/gptel-agent")
-  :pin "326e0ab")
+  ;; :pin "326e0ab"
+  )
 (package! mcp
   :recipe (:host github :repo "lizqwerscott/mcp.el"))
 (package! gptel-mcp

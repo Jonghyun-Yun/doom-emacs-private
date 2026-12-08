@@ -833,28 +833,27 @@
   (git-link-open-in-browser t))
 
 ;;;; plantuml
-;; jar configuration needs for math typesetting.
-;; version is pinned (brew pin plantuml)
+;; Babel can render diagrams without loading plantuml-mode.
+(cond (IS-MAC
+       (setq org-plantuml-jar-path "/opt/homebrew/opt/plantuml/libexec/plantuml.jar"))
+      (IS-LINUX
+       (setq org-plantuml-jar-path "/usr/share/plantuml/plantuml.jar")))
 (after! plantuml-mode
-  (setq plantuml-default-exec-mode 'jar
-        org-plantuml-jar-path plantuml-jar-path)
-  (when IS-LINUX
-    (setq plantuml-jar-path "/usr/share/plantuml/plantuml.jar"))
-  (when IS-MAC
-    (setq plantuml-jar-path "/opt/homebrew/Cellar/plantuml/1.2022.14/libexec/plantuml.jar"))
-  )
+  (setq plantuml-default-exec-mode 'jar)
+  (when (or IS-MAC IS-LINUX)
+    (setq plantuml-jar-path org-plantuml-jar-path)))
 
 ;;;; graphviz
 (use-package! graphviz-dot-mode
   :commands graphviz-dot-mode
-  :mode ("\\.dot\\'" "\\.gz\\'")
+  :mode ("\\.dot\\'" "\\.gv\\'")
   :init
   (after! org
     (setcdr (assoc "dot" org-src-lang-modes)
             'graphviz-dot)))
 
-(use-package! company-graphviz-dot
-  :after graphviz-dot-mode)
+;;;; Mermaid
+(autoload 'org-babel-execute:mermaid "ob-mermaid")
 
 ;;; writing
 (use-package! lorem-ipsum
