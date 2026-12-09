@@ -27,7 +27,8 @@
                                (:discard (:anything t))
                                ))
                             ))
-                (alltodo "" ((org-agenda-overriding-header "")
+                (alltodo "" ((org-agenda-files org-agenda-base-files)
+                             (org-agenda-overriding-header "")
                              (org-super-agenda-groups
                               '(
                                 (:discard (:and (:tag "routine" :tag ("@errand" "daily" "weekly"))))
@@ -112,6 +113,15 @@
                           ))
                 ))
              )
+
+;;;; roam TODO summary
+(add-to-list 'org-agenda-custom-commands
+             '("gR" "Roam TODO summary" alltodo ""
+               ((org-agenda-files (directory-files-recursively org-roam-directory "\\.org\\'"))
+                (org-super-agenda-groups nil)
+                (org-agenda-finalize-hook
+                 (append org-agenda-finalize-hook
+                         '(my-org-agenda-roam-todo-summary))))))
 
 (setq ;; spacemacs-theme-org-agenda-height t
  ;; org-agenda-time-grid '((daily today require-timed) "----------------------" nil)
