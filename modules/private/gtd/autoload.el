@@ -62,7 +62,7 @@
         (org-agenda-skip-scheduled-if-done t)
         (org-agenda-skip-deadline-if-done t)
         (org-agenda-include-deadlines t)
-        (org-agenda-include-diary t)
+        (org-agenda-include-diary nil)
         (org-agenda-block-separator nil)
         (org-agenda-compact-blocks t)
         (org-agenda-start-with-log-mode t)

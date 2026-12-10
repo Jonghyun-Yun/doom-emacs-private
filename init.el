@@ -96,12 +96,13 @@
        ;;eshell            ; the elisp shell that works everywhere
        ;;shell             ; simple shell REPL for Emacs
        ;;term              ; basic terminal emulator for Emacs
-       vterm             ; the best terminal emulation in Emacs
+       ;;vterm             ; almost the best terminal emulation in Emacs
+       ghostel           ; the best terminal emulation in Emacs
 
        :checkers
        (syntax +childframe); tasing you for every semicolon you forget
        (spell +hunspell)   ; tasing you for misspelling mispelling
-       grammar             ; tasing grammar mistake every you make
+       ;;grammar             ; tasing grammar mistake every you make
 
        :tools
        ;;ansible

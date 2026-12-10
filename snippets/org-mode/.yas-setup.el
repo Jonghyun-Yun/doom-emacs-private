@@ -1,4 +1,6 @@
 (require 'yasnippet)
+(require 'f)
+(require 'dash)
 
 (defvar scimax-installed-bibliography-styles
   (when (executable-find "kpsewhich")

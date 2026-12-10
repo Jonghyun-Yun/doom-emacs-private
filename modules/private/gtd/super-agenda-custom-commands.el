@@ -4,6 +4,7 @@
 (add-to-list 'org-agenda-custom-commands
              '("gs" "Super View"
                ((agenda "" (
+                            (org-agenda-files org-agenda-base-files) ; add this
                             (org-agenda-skip-scheduled-if-done t)
                             (org-agenda-skip-deadline-if-done t)
                             ;; (org-agenda-span 10)
@@ -101,17 +102,21 @@
                                 ;; :order 5000)
                                 (:discard (:tag ("routine")))
                                 ))))
-                (alltodo ""
-                         ((org-agenda-files '("~/org/someday.org"))
-                          (org-agenda-overriding-header "")
-                          (org-super-agenda-groups
-                           '(
-                             (:name "Someday / Maybe" ; Disable super group header
-                              :anything t
-                              )
-                             ))
-                          ))
-                ))
+                ;; (alltodo ""
+                ;;          ((org-agenda-files '("~/org/someday.org"))
+                ;;           (org-agenda-overriding-header "")
+                ;;           (org-super-agenda-groups
+                ;;            '(
+                ;;              (:name "Someday / Maybe" ; Disable super group header
+                ;;               :anything t
+                ;;               )
+                ;;              ))
+                ;;           ))
+                )
+               ;; Series-level settings apply to `org-agenda-prepare', which
+               ;; otherwise opens every file in the global `org-agenda-files'
+               ;; (including all of `org-roam-directory').
+               ((org-agenda-files org-agenda-base-files)))
              )
 
 ;;;; roam TODO summary
@@ -122,6 +127,19 @@
                 (org-agenda-finalize-hook
                  (append org-agenda-finalize-hook
                          '(my-org-agenda-roam-todo-summary))))))
+
+;;;; muscle shoals
+(add-to-list 'org-agenda-custom-commands
+             '("gm" "Muscle Shoals"
+               ((agenda ""
+                        ((org-agenda-files '("~/org/muscle-shoals.org"))
+                         (org-agenda-span 'week)
+                         (org-agenda-overriding-header "Muscle Shoals: this week")))
+                (alltodo ""
+                         ((org-agenda-files '("~/org/muscle-shoals.org"))
+                          (org-agenda-overriding-header "Muscle Shoals: all TODOs")
+                          (org-super-agenda-groups
+                           '((:auto-outline-path t))))))))
 
 (setq ;; spacemacs-theme-org-agenda-height t
  ;; org-agenda-time-grid '((daily today require-timed) "----------------------" nil)

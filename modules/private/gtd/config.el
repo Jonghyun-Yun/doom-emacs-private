@@ -171,6 +171,21 @@
   ;;            ("m" . my-new-monthly-review))
   )
 
+;;; auto-promote next action
+(defun my/org-promote-next-sibling-h ()
+  "When a NEXT task is completed, promote the next TODO sibling to NEXT."
+  (when (and (equal org-last-state "NEXT")
+             (member org-state org-done-keywords)
+             (not (org-get-repeat)))
+    (save-excursion
+      (let (found)
+        (while (and (not found) (org-get-next-sibling))
+          (when (equal (org-get-todo-state) "TODO")
+            (org-todo "NEXT")
+            (setq found t)))))))
+
+(add-hook 'org-after-todo-state-change-hook #'my/org-promote-next-sibling-h)
+
 ;; (global-set-key (kbd "C-c r d") 'my-new-daily-review)
 ;; (global-set-key (kbd "C-c r w") 'my-new-weekly-review)
 ;; (global-set-key (kbd "C-c r m") 'my-new-monthly-review)

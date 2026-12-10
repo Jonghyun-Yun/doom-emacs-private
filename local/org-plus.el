@@ -613,12 +613,15 @@ If it is an absolute path return `+org-capture-tickler-file' verbatim."
                                   "~/org/journal.org"
                                   "~/org/jobs.org"
                                   "~/org/notes.org"
-                                  "~/workspace/cyber.org"
-                                  "~/workspace/swap.org"
+                                  "~/org/muscle-shoals.org"
+                                  ;; "~/workspace/cyber.org"
+                                  ;; "~/workspace/swap.org"
                                   )
     "A list of org-agneda files that are not resided in `org-roam-directory'.")
 
-  (setq org-agenda-files (append org-agenda-base-files (list org-roam-directory)))
+  ;; (setq org-agenda-files (append org-agenda-base-files (list org-roam-directory)))
+  ;; don't let org-roam-directory be in org-agenda-files, because it will be too many files to search for agenda.
+  (setq org-agenda-files org-agenda-base-files)
 
   ;; Don't ask to evaluate code block
   ;; (setq org-confirm-babel-evaluate nil)

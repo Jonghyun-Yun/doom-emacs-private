@@ -113,10 +113,6 @@ PATH can be: ID, REPO/ID, or ORG/PROJECT/REPO/ID."
 ;;;; --------------------------------------------------------------------------
 
 (after! org
-  (add-to-list 'org-todo-keywords
-               '(sequence "BKLG(b)" "DEFN(f)" "PROG(p!)" "|" "CMPL(o!)" "ACPT(a!)")
-               t)
-
   (setq org-todo-keyword-faces
         (cl-union '(("BKLG" . (:foreground "#8b8b8b" :weight bold))
                     ("DEFN" . (:foreground "#51afef" :weight bold))
@@ -339,8 +335,6 @@ Returns a plist with heading info."
                        (format "ado-py not installed in %s. Run: cd %s && %s -m pip install -e ."
                                ado/python-command ado/python-module-dir ado/python-command)
                        :warning))))
-
-(run-with-idle-timer 3 nil #'ado/--check-install)
 
 (defun ado/--run-python (subcommand &optional json-input extra-args)
   "Run ado_py CLI with SUBCOMMAND.

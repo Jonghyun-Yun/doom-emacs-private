@@ -124,6 +124,7 @@
   (setq system-screenshot-method "pngpaste %s"))
 
 (load! "local/org-plus")
+(autoload 'jyun/ado-capture-request (expand-file-name "local/ado-capture" doom-user-dir))
 
 ;; ;; (when (modulep! :ui ligatures +extra)
 ;; ;;   (load! "local/ligature"))
@@ -510,6 +511,8 @@
 ;;; coding + lsp-mode
 ;; disable flycheck by default
 ;; (remove-hook 'doom-first-buffer-hook #'global-flycheck-mode)
+(after! flycheck
+  (setq flycheck-global-modes '(not org-agenda-mode diary-mode)))
 
 ;; line-number
 (add-hook 'prog-mode-hook (lambda () (setq-local display-line-numbers t)))
